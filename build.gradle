@@ -1,0 +1,47 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.2.0'
+	id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'org.adaschool'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+repositories {
+	mavenCentral()
+	// elimina milestone/snapshot si no los necesitas
+	// maven { url 'https://repo.spring.io/milestone' }
+	// maven { url 'https://repo.spring.io/snapshot' }
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+
+	implementation 'com.h2database:h2' // usa la versión gestionada por Spring Boot
+
+	// JJWT 0.12.x
+	implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
+	runtimeOnly  'io.jsonwebtoken:jjwt-impl:0.12.3'
+	runtimeOnly  'io.jsonwebtoken:jjwt-jackson:0.12.3'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.security:spring-security-test'
+	testImplementation 'org.mockito:mockito-core:5.7.0'
+}
+
+tasks.named('test') { useJUnitPlatform() }
+
+task adaSubmit(type: Exec) {
+	environment "JAVA_HOME", "${System.properties['java.home']}"
+	if (System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')) {
+		commandLine 'ada-client.exe', 'submit'
+	} else {
+		commandLine './ada-client', 'submit'
+	}
+}
